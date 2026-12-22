@@ -54,16 +54,17 @@ class CommentViewHelper extends \TYPO3\CMS\Fluid\Core\ViewHelper\AbstractTagBase
         $this->registerTagAttribute('width', 'integer', 'The width of the plugin in px, default = 425');
         $this->registerTagAttribute('publishFeed', 'boolean',
             'Whether the publish feed story checkbox is checked., default = TRUE');
+        $this->registerArgument('appId', 'string', 'Facebook app id', true);
     }
 
     /**
      * Render facebook comment viewhelper
      *
-     * @param string $appId
      * @return string
      */
-    public function render($appId)
+    public function render()
     {
+        $appId = $this->arguments['appId'];
         GeneralUtility::deprecationLog(sprintf('The ViewHelper "%s" has been deprecated and will be removed with version 7.0.0 of EXT:news', self::class));
 
         $tsSettings = $this->pluginSettingsService->getSettings();
