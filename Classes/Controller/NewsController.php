@@ -124,14 +124,15 @@ class NewsController extends NewsBaseController
     ) {
         $class = isset($settings['demandClass']) && !empty($settings['demandClass']) ? $settings['demandClass'] : $class;
 
-        /* @var $demand \GeorgRinger\News\Domain\Model\Dto\NewsDemand */
-        $demand = $this->objectManager->get($class, $settings);
-        if (!$demand instanceof \GeorgRinger\News\Domain\Model\Dto\NewsDemand) {
+        // TYPO3-EXT-SA-2026-010: check the class before it is instantiated
+        if (!is_a($class, \GeorgRinger\News\Domain\Model\Dto\NewsDemand::class, true)) {
             throw new \UnexpectedValueException(
                 sprintf('The demand object must be an instance of \GeorgRinger\\News\\Domain\\Model\\Dto\\NewsDemand, but %s given!',
                     $class),
                 1423157953);
         }
+        /* @var $demand \GeorgRinger\News\Domain\Model\Dto\NewsDemand */
+        $demand = $this->objectManager->get($class, $settings);
 
         $demand->setCategories(GeneralUtility::trimExplode(',', $settings['categories'], true));
         $demand->setCategoryConjunction($settings['categoryConjunction']);

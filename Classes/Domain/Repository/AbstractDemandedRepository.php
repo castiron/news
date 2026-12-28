@@ -82,11 +82,13 @@ abstract class AbstractDemandedRepository extends \TYPO3\CMS\Extbase\Persistence
         $queryParser = $this->objectManager->get(Typo3DbQueryParser::class);
 
         $queryBuilder = $queryParser->convertQueryToDoctrineQueryBuilder($query);
+        $connection = $queryBuilder->getConnection();
         $queryParameters = $queryBuilder->getParameters();
         $params = [];
         foreach ($queryParameters as $key => $value) {
             // prefix array keys with ':'
-            $params[':' . $key] = (is_numeric($value)) ? $value : "'" . $value . "'"; //all non numeric values have to be quoted
+            // TYPO3-EXT-SA-2026-010: quote with the connection, not by wrapping in quotes
+            $params[':' . $key] = (is_numeric($value)) ? $value : $connection->quote($value); //all non numeric values have to be quoted
             unset($params[$key]);
         }
         // replace placeholders with real values
