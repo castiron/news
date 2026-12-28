@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace GeorgRinger\News\ViewHelpers\Tag;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Fluid\Core\ViewHelper\AbstractViewHelper;
 use TYPO3\CMS\Fluid\Core\ViewHelper\Facets\CompilableInterface;
@@ -50,6 +51,10 @@ class CountViewHelper extends AbstractViewHelper implements CompilableInterface
     ) {
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)
             ->getQueryBuilderForTable('tx_news_domain_model_news');
+        // TYPO3-EXT-SA-2026-049: apply the frontend restrictions, including fe_group
+        $queryBuilder->getRestrictions()
+            ->removeAll()
+            ->add(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
 
         $count = $queryBuilder
             ->count('tx_news_domain_model_news.title')

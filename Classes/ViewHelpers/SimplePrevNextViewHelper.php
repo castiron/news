@@ -12,6 +12,7 @@ use GeorgRinger\News\Domain\Model\News;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
+use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -166,6 +167,10 @@ class SimplePrevNextViewHelper extends \TYPO3\CMS\Fluid\Core\ViewHelper\Abstract
 
         foreach (['prev', 'next'] as $label) {
             $queryBuilder = $connection->createQueryBuilder();
+            // TYPO3-EXT-SA-2026-049: apply the frontend restrictions, including fe_group
+            $queryBuilder->getRestrictions()
+                ->removeAll()
+                ->add(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
 
             $extraWhere = [];
             if ((bool)$this->arguments['includeInternalType'] === false) {
